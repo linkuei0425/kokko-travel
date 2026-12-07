@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>馬祖旅遊行程指南 | Trip Guide</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin="" src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin="" src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<!-- SEO & GEO 結構化資料 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "馬祖 Trip Guide",
+  "description": "精選 馬祖 必訪的 trip 推薦清單與詳細交通指南。",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Global Travel Pass"
+  }
+}
+</script>
+<style>
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<link href="https://kokko-travel.com/MATSU/trip.html" rel="canonical"/></head>
+<body class="bg-slate-50">
+<div id="root"></div>
+<script type="text/babel">
+        const { useState } = React;
+
+        const MapPin = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>;
+        const Ticket = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>;
+        const Sun = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>;
+        const TrainFront = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="M9 15h6"/><path d="M14 19.5l3-3-3-3"/><path d="M10 19.5l-3-3 3-3"/><path d="M4 22v-3.5"/><path d="M20 22v-3.5"/><rect width="16" height="16" x="4" y="3" rx="2"/></svg>;
+        const ExternalLink = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>;
+        const Info = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>;
+        const Home = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+        const Sparkles = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>;
+
+        const CATEGORIES = [
+            { id: '景點門票', icon: Ticket },
+            { id: '一日遊', icon: Sun },
+            { id: '交通與網卡', icon: TrainFront }
+        ];
+
+        const itineraryData = {"comparison_table": [{"features": "\u7576\u65e5\u53ef\u7121\u9650\u6b21\u642d\u4e58\u99ac\u7956\u7e23\u5167\u516c\u8eca\u8def\u7dda\uff08\u9069\u7528\u65bc\u5357\u7aff\u7dda\u8207\u5317\u7aff\u7dda\uff09\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "name": "\u99ac\u7956\u7e23\u516c\u8eca\u4e00\u65e5\u7968", "price": "NT$ 50", "target": "\u6b32\u642d\u4e58\u516c\u8eca\u6df1\u5ea6\u904a\u73a9\u5357\u7aff\u6216\u5317\u7aff\u7684\u81ea\u7531\u884c\u65c5\u5ba2", "type": "\u7d14\u4ea4\u901a\u7968"}, {"features": "\u542b\u90f5\u8f2a\u5f0f\u89c0\u5149\u5df4\u58eb\u63a5\u99c1\u8207\u96a8\u8eca\u5c0e\u89bd\u670d\u52d9\uff0c\u5206\u70ba\u5357\u7aff\u5abd\u7956\u7dda\u3001\u5317\u7aff\u82b9\u58c1\u7dda\u3001\u8392\u5149\u7dda\u53ca\u6771\u5f15\u7dda\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "name": "\u53f0\u7063\u597d\u884c-\u99ac\u7956\u5c08\u8eca\u5957\u7968", "price": "NT$ 200 - 400", "target": "\u4e0d\u4fbf\u9a0e\u6a5f\u8eca\u3001\u5e0c\u671b\u6709\u5c0e\u89bd\u89e3\u8aaa\u7684\u65c5\u5ba2", "type": "\u666f\u9ede\u7d9c\u5408\u5957\u7968"}, {"features": "\u9023\u7d50\u99ac\u7956\u5404\u96e2\u5cf6\u9593\u552f\u4e00\u7684\u516c\u5171\u6c34\u4e0a\u4ea4\u901a\u5de5\u5177\uff0c\u4f9d\u822a\u7dda\u55ae\u7a0b\u8a08\u8cbb\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "name": "\u96e2\u5cf6\u8df3\u5cf6\u4ea4\u901a\u8239\u7968\uff08\u5357\u7aff\u2194\u5317\u7aff/\u8392\u5149/\u6771\u5f15\uff09", "price": "NT$ 160 - 1000", "target": "\u9032\u884c\u99ac\u7956\u591a\u5cf6\u904a\u89bd\u7684\u65c5\u5ba2", "type": "\u7d14\u4ea4\u901a\u7968"}], "cp_tips": "\u30101-2\u5929\u55ae\u5cf6\u73a9\u6a02\u3011\uff1a\u6700\u63a8\u85a6\u79df\u8cc3\u6a5f\u8eca\uff08\u7d04 NT$ 500/\u5929\uff09\uff0c\u56e0\u99ac\u7956\u5730\u5f62\u5761\u5ea6\u5927\u4e14\u516c\u8eca\u73ed\u6b21\u8f03\u5c11\uff0c\u9a0e\u6a5f\u8eca\u5f48\u6027\u6700\u9ad8\uff1b\u82e5\u4e0d\u4e0a\u8def\u9a0e\u8eca\u5247\u5efa\u8b70\u9078\u8cfc\u300c\u53f0\u7063\u597d\u884c\u99ac\u7956\u5c08\u8eca\u300d\u3002\n\u30103\u59292\u591c\u4ee5\u4e0a\u8df3\u5cf6\u904a\u3011\uff1a\u4ee5\u5357\u7aff\uff08\u798f\u6fb3\u6e2f\uff09\u70ba\u8f49\u904b\u4e2d\u5fc3\uff0c\u642d\u914d\u300c\u96e2\u5cf6\u8df3\u5cf6\u4ea4\u901a\u8239\u7968\u300d\u73a9\u904d\u5317\u7aff\u3001\u6771\u8392/\u897f\u8392\u6216\u6771\u5f15\u3002\n\u3010\u9577\u8005\u8207\u5bb6\u5ead\u51fa\u904a\u3011\uff1a\u5f37\u70c8\u5efa\u8b70\u9810\u7d04\u8a08\u7a0b\u8eca\u5305\u8eca\u6216\u8cfc\u8cb7\u300c\u53f0\u7063\u597d\u884c\u89c0\u5149\u5957\u7968\u300d\uff0c\u907f\u514d\u81ea\u884c\u9a0e\u8eca\u722c\u9661\u5761\u5e36\u4f86\u7684\u5b89\u5168\u98a8\u96aa\u3002", "faqs": [{"answer": "\u99ac\u7956\u5cf6\u969b\u4ea4\u901a\u5168\u9760\u6e21\u8f2a\uff0c\u5357\u7aff\u798f\u6fb3\u6e2f\u662f\u4e3b\u8981\u7684\u8f49\u904b\u6a1e\u7d10\u3002\u524d\u5f80\u5317\u7aff\u822a\u7a0b\u7d0415\u5206\u9418\uff08\u73ed\u6b21\u5bc6\u96c6\uff09\uff1b\u524d\u5f80\u8392\u5149\u7d0450\u5206\u9418\uff1b\u524d\u5f80\u6771\u5f15\u5247\u9700\u642d\u4e58\u53f0\u99ac\u4e4b\u661f\u6216\u65b0\u53f0\u99ac\u8f2a\uff08\u822a\u7a0b\u7d042\u5c0f\u6642\uff09\u3002\u5efa\u8b70\u63d0\u524d\u65bc\u300c\u99ac\u7956\u6d77\u4e0a\u4ea4\u901a\u8a02\u4f4d\u8cfc\u7968\u7cfb\u7d71\u300d\u78ba\u8a8d\u73ed\u6b21\u4e26\u8a02\u7968\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "question": "\u99ac\u7956\u5404\u5cf6\u4e4b\u9593\u7684\u4ea4\u901a\u8a72\u5982\u4f55\u5b89\u6392\uff1f"}, {"answer": "\u79df\u6a5f\u8eca\u662f\u99ac\u7956\u6700\u666e\u904d\u7684\u4ea4\u901a\u65b9\u5f0f\uff0c\u6a5f\u5834\u8207\u6e2f\u53e3\u7686\u6709\u79df\u8eca\u696d\u8005\u670d\u52d9\u3002\u4f46\u99ac\u7956\u5730\u5f62\u8d77\u4f0f\u6975\u5927\u3001\u5761\u5ea6\u9661\u5ced\uff0c\u9a0e\u8eca\u6642\u52d9\u5fc5\u6ce8\u610f\u8eca\u901f\u8207\u524e\u8eca\u72c0\u6cc1\uff0c\u82e5\u65b0\u624b\u6216\u6280\u8853\u4e0d\u719f\u7df4\u5efa\u8b70\u6539\u642d\u8a08\u7a0b\u8eca\u6216\u53f0\u7063\u597d\u884c\u5df4\u58eb\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "question": "\u5728\u99ac\u7956\u79df\u6a5f\u8eca\u65b9\u4fbf\u55ce\uff1f\u6709\u4f55\u6ce8\u610f\u4e8b\u9805\uff1f"}, {"answer": "\u6625\u5b63\u6fc3\u9727\u6613\u5c0e\u81f4\u5357\u7aff\u8207\u5317\u7aff\u6a5f\u5834\u95dc\u9589\u3002\u82e5\u73ed\u6a5f\u505c\u98db\uff0c\u53ef\u524d\u5f80\u798f\u6fb3\u6e2f\u5019\u88dc\u300c\u53f0\u99ac\u4e4b\u661f\u300d\u6216\u300c\u65b0\u53f0\u99ac\u8f2a\u300d\u56de\u53f0\u7063\u57fa\u9686\u6e2f\uff0c\u6216\u8acb\u822a\u7a7a\u516c\u53f8\u5354\u52a9\u5b89\u6392\u5f8c\u7e8c\u5019\u88dc\u822a\u73ed\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "question": "\u6625\u5b63\uff083-5\u6708\uff09\u9047\u5230\u9727\u5b63\u73ed\u6a5f\u53d6\u6d88\u600e\u9ebc\u8fa6\uff1f"}, {"answer": "\u53ef\u65bc\u5357\u7aff\u6a5f\u5834\u51fa\u53e3\u642d\u4e58\u7e23\u516c\u8eca\uff08\u6d77\u7dda\u6216\u5c71\u7dda\uff09\u81f3\u798f\u6fb3\u6e2f\uff08\u7d0415-20\u5206\u9418\uff09\uff0c\u6216\u76f4\u63a5\u642d\u4e58\u6392\u73ed\u8a08\u7a0b\u8eca\uff08\u7d0410\u5206\u9418\uff0c\u8eca\u8cc7\u7d04 NT$ 150-200\uff09\u3002", "link": "https://affiliate.klook.com/redirect?aid=105907\u0026aff_adid=1515818\u0026k_site=https%3A%2F%2Fwww.klook.com%2Fzh-TW%2Fsearch%3Fquery%3D%E9%A6%AC%E7%A5%96%20", "question": "\u5982\u4f55\u5f9e\u5357\u7aff\u6a5f\u5834\u524d\u5f80\u798f\u6fb3\u6e2f\u642d\u4e58\u8df3\u5cf6\u6e21\u8f2a\uff1f"}], "title": "\u99ac\u7956\u4ea4\u901a\u8207\u89c0\u5149\u7968\u5238\u6307\u5357"};
+        const REGIONS = Object.keys(itineraryData);
+
+        function App() {
+            const [selectedRegion, setSelectedRegion] = useState(REGIONS[0] || '沖繩本島');
+            const availableCats = Object.keys(itineraryData[selectedRegion] || {});
+            const [selectedCategory, setSelectedCategory] = useState(availableCats[0] || '景點門票');
+
+            const currentData = itineraryData[selectedRegion]?.[selectedCategory] || [];
+
+            return (
+                <div className="min-h-screen font-sans text-slate-800 flex flex-col">
+                    <header className="bg-white shadow-sm sticky top-0 z-10 border-b border-slate-200">
+                        <div className="max-w-7xl mx-auto px-4 py-4 md:py-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-2">
+                                    <MapPin className="text-blue-600 w-6 h-6 md:w-8 md:h-8" />
+                                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-400">
+                                    馬祖必玩行程與票券
+                                    </h1>
+                                </div>
+                                <div className="hidden md:block">
+                                    <a href="index.html" className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm lg:text-base font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition-transform active:scale-95">
+                                        <Home className="w-4 h-4" /> 回到首頁
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div className="flex gap-2 md:gap-3 overflow-x-auto pb-2 scrollbar-hide items-center">
+                                <a href="index.html" className="md:hidden flex items-center gap-1.5 whitespace-nowrap px-4 py-2 rounded-full text-sm font-bold bg-blue-600 text-white shadow-sm shrink-0">
+                                    <Home className="w-4 h-4" /> 首頁
+                                </a>
+                                {REGIONS.map((region) => (
+                                    <button
+                                        key={region}
+                                        onClick={() => {
+                                            setSelectedRegion(region);
+                                            const newCats = Object.keys(itineraryData[region] || {});
+                                            setSelectedCategory(newCats[0]);
+                                        }}
+                                        className={`whitespace-nowrap px-5 py-2 md:py-2.5 rounded-full text-sm md:text-base font-medium transition-all ${
+                                            selectedRegion === region ? 'bg-slate-800 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+                                        }`}
+                                    >
+                                        {region}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-7xl mx-auto px-4 py-8 md:py-10 flex-grow w-full">
+                        <div className="flex flex-wrap gap-2 md:gap-3 mb-8 md:mb-10">
+                            {availableCats.map((catId) => {
+                                const foundCat = CATEGORIES.find(c => c.id === catId) || { icon: Ticket };
+                                const IconComp = foundCat.icon;
+                                return (
+                                    <button
+                                        key={catId}
+                                        onClick={() => setSelectedCategory(catId)}
+                                        className={`flex items-center gap-2 px-5 py-2 md:py-2.5 rounded-lg border text-sm md:text-base font-medium transition-all ${
+                                            selectedCategory === catId ? 'border-blue-500 bg-blue-50 text-blue-700 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300'
+                                        }`}
+                                    >
+                                        <IconComp className="w-4 h-4 md:w-5 md:h-5" />
+                                        {catId}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {currentData.length > 0 ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                                {currentData.map((item, index) => (
+                                    <div key={index} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 flex flex-col justify-between hover:shadow-xl transition-all transform hover:-translate-y-1">
+                                        <div>
+                                            <h3 className="text-xl md:text-2xl font-bold text-slate-800 mb-4 leading-tight">{item.title}</h3>
+                                            <p className="text-slate-600 text-sm md:text-base mb-6 leading-relaxed">{item.description}</p>
+                                        </div>
+                                        <div className="mt-auto pt-5 border-t border-slate-100 flex justify-end">
+                                            <a href={item.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-sm w-full">
+                                                <Info className="w-4 h-4 md:w-5 md:h-5" />
+                                                <span className="md:text-lg">查看詳情與預訂</span>
+                                                <ExternalLink className="w-4 h-4 md:w-5 md:h-5 ml-1 opacity-70" />
+                                            </a>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-16 text-center flex flex-col items-center justify-center">
+                                <Sparkles className="w-10 h-10 text-slate-400 mb-3" />
+                                <h3 className="text-lg md:text-xl font-medium text-slate-700">目前尚無資料</h3>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+<footer class="text-center py-8 text-gray-400 text-sm md:text-base px-4">
+<p>Copyright © 2026 Kokko Travel / Im+ Life. All Rights Reserved. 提供最專業的亞洲自由行旅遊指南與行程規劃工具 (Asia Travel Guides &amp; FIT Itineraries)。版權所有，未經授權禁止轉載、翻印或任何商業用途。</p>
+</footer>
+<nav aria-label="Related guides" id="seo-internal-links" style="max-width:960px;margin:16px auto 28px;padding:14px 20px;border-radius:12px;background:rgba(148,163,184,0.06);font-size:13.5px;line-height:1.8;">
+<div style="margin-bottom:8px;"><strong>Matsu其他實用攻略：</strong><a href="/global/MATSU/index.html" style="text-decoration:underline;margin-right:12px;">Matsu自由行攻略</a><a href="/global/MATSU/hotel.html" style="text-decoration:underline;margin-right:12px;">Matsu住宿推薦</a><a href="/global/MATSU/food.html" style="text-decoration:underline;margin-right:12px;">Matsu美食指南</a><a href="/global/MATSU/attraction.html" style="text-decoration:underline;margin-right:12px;">Matsu必去景點</a><a href="/global/MATSU/map.html" style="text-decoration:underline;margin-right:12px;">Matsu交通地圖</a><a href="/global/MATSU/flight.html" style="text-decoration:underline;margin-right:12px;">Matsu機票比價</a></div><div style="margin-bottom:8px;"><strong>雙語切換：</strong><a href="/global/MATSU/trip_en.html" style="text-decoration:underline;">English Version (Matsu)</a></div><div><strong>熱門延伸城市與旅遊好物：</strong><a href="/global/BANGKOK/index.html" style="text-decoration:underline;margin-right:12px;">曼谷自由行</a><a href="/global/TOKYO/index.html" style="text-decoration:underline;margin-right:12px;">東京自由行</a><a href="/global/SEOUL/index.html" style="text-decoration:underline;margin-right:12px;">首爾自由行</a><a href="/SHOPPE/buy.html" style="text-decoration:underline;margin-right:12px;">2026 旅遊好物與網卡推薦</a><a href="https://kokko-travel.com/" style="text-decoration:underline;">Kokko 愛旅行首頁</a></div>
+</nav>
+</body>
+</html>
