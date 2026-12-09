@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KAOHSIUNG市區交通地圖｜2026 KAOHSIUNG自由行攻略（Kokko 愛旅行）</title>
+<meta name="description" content="2026 最新KAOHSIUNG市區交通地圖！整理捷運、輕軌、渡輪與觀光巴士路線與轉乘資訊。"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-W9KZ1CQ9XM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-W9KZ1CQ9XM');
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: 'Noto Sans TC', sans-serif; background-color: #f0f9ff; }
+  .main-tab-active { background-color: #0369a1; color: white; }
+  .main-tab-inactive { background-color: white; color: #475569; }
+</style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+<header class="text-white sticky top-0 z-50 shadow-md" style="background-color: #2563eb;">
+  <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+    <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2"><i class="fa-solid fa-map-location-dot"></i> KAOHSIUNG市區交通導航</h1>
+    <a class="text-sm bg-black/20 hover:bg-black/30 px-4 py-2 rounded-lg" href="index.html">回到首頁</a>
+  </div>
+</header>
+<main class="container mx-auto px-4 py-8 max-w-5xl flex-grow">
+  <div id="tabs-bar" class="flex flex-wrap bg-white rounded-t-xl shadow-sm border-b-2 border-sky-600 overflow-hidden mb-6"></div>
+  <div id="all-lines" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+</main>
+<script>
+const subwayRaw = [{"avg_time_between_stations": 2, "line_name": "高雄捷運 紅線 (R)", "stations": [{"name": "小港", "transfers": ["高雄國際機場"]}, {"name": "凱旋", "transfers": ["輕軌前鎮之星"]}, {"name": "三多商圈", "transfers": []}, {"name": "美麗島", "transfers": ["橘線"]}, {"name": "高雄車站", "transfers": ["台鐵高雄站"]}, {"name": "左營", "transfers": ["高鐵左營站", "台鐵新左營站"]}]}, {"avg_time_between_stations": 2, "line_name": "高雄捷運 橘線 (O)", "stations": [{"name": "西子灣", "transfers": ["鼓山輪渡站", "駁二"]}, {"name": "鹽埕埔", "transfers": ["駁二藝術特區"]}, {"name": "美麗島", "transfers": ["紅線"]}, {"name": "衛武營", "transfers": ["衛武營國家藝術文化中心"]}, {"name": "大寮", "transfers": []}]}];
+subwayRaw.forEach(l => { l.type = 'subway'; l.icon = 'fa-train-subway'; l.bg = 'bg-sky-500'; l.border = 'border-sky-200'; });
+const boatRaw = [{"avg_time_between_stations": 10, "line_name": "高雄市輪船 鼓山－旗津渡輪", "stations": [{"name": "鼓山輪渡站", "transfers": ["輕軌哈瑪星", "捷運西子灣"]}, {"name": "旗津輪渡站", "transfers": ["旗津老街/燈塔/海水浴場"]}]}, {"avg_time_between_stations": 15, "line_name": "愛河太陽能愛之船 / 港灣遊船", "stations": [{"name": "真愛碼頭", "transfers": ["輕軌真愛碼頭"]}, {"name": "國賓站/仁愛河濱站", "transfers": []}]}];
+boatRaw.forEach(l => { l.type = 'boat'; l.icon = 'fa-ferry'; l.bg = 'bg-indigo-500'; l.border = 'border-indigo-200'; });
+const busRaw = [{"avg_time_between_stations": 8, "line_name": "台灣好行 壽山國家自然公園線 / 哈瑪星文化公車", "stations": [{"name": "捷運西子灣站", "transfers": ["橘線", "輕軌"]}, {"name": "打狗英國領事館", "transfers": []}, {"name": "壽山動物園", "transfers": []}]}];
+busRaw.forEach(l => { l.type = 'bus'; l.icon = 'fa-bus'; l.bg = 'bg-emerald-500'; l.border = 'border-emerald-200'; });
+const tramRaw = [{"avg_time_between_stations": 3, "line_name": "高雄輕軌 環狀輕軌 (C)", "stations": [{"name": "哈瑪星", "transfers": ["捷運西子灣", "鼓山輪渡站"]}, {"name": "駁二大義", "transfers": ["駁二藝術特區"]}, {"name": "光榮碼頭", "transfers": []}, {"name": "旅運中心", "transfers": []}, {"name": "凱旋公園", "transfers": ["捷運凱旋"]}]}];
+tramRaw.forEach(l => { l.type = 'tram'; l.icon = 'fa-tram'; l.bg = 'bg-amber-500'; l.border = 'border-amber-200'; });
+const allTransitData = [...subwayRaw, ...boatRaw, ...busRaw, ...tramRaw];
+let currentTab = "subway";
+function renderTabs() {
+  const bar = document.getElementById("tabs-bar");
+  const defs = [
+    {id: "subway", label: "軌道交通", icon: "fa-train-subway"},
+    {id: "boat", label: "交通船/渡輪", icon: "fa-ferry"},
+    {id: "bus", label: "公車/觀光巴士", icon: "fa-bus"},
+    {id: "tram", label: "路面電車/輕軌", icon: "fa-tram"},
+    {id: "cable", label: "纜車/索道", icon: "fa-cable-car"}
+  ];
+  bar.innerHTML = defs.filter(d => allTransitData.some(l => l.type === d.id)).map(d =>
+    `<button id="tab-btn-${d.id}" onclick="switchTab('${d.id}')" class="flex-1 py-3 font-bold text-sm flex justify-center items-center gap-2 border-l border-slate-100 ${d.id===currentTab?'main-tab-active':'main-tab-inactive'}"><i class="fa-solid ${d.icon}"></i> ${d.label}</button>`
+  ).join("");
+}
+function switchTab(t) { currentTab = t; renderTabs(); renderLines(); }
+function renderLines() {
+  const box = document.getElementById("all-lines");
+  const lines = allTransitData.filter(l => l.type === currentTab);
+  box.innerHTML = lines.map(l => `
+    <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
+      <h3 class="font-bold text-lg text-sky-900 mb-3 border-b pb-2">${l.line_name}</h3>
+      <ul class="space-y-2 text-sm">${l.stations.map(s => `<li class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-lg"><span class="font-bold">${s.name}</span><span class="text-xs text-slate-500">${(s.transfers||[]).join(" / ")}</span></li>`).join("")}</ul>
+    </div>
+  `).join("");
+}
+window.onload = () => { renderTabs(); renderLines(); };
+</script>
+</body>
+</html>

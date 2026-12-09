@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HONGKONG市區交通地圖｜2026 HONGKONG自由行攻略（Kokko 愛旅行）</title>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-W9KZ1CQ9XM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-W9KZ1CQ9XM');
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: 'Noto Sans TC', sans-serif; background-color: #f0f9ff; }
+  .fade-in { animation: fadeIn 0.35s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-active { border-bottom: 2px solid #0284c7; color: #0284c7; font-weight: bold; background-color: #f0f9ff; }
+  .tab-inactive { color: #64748b; font-weight: 500; }
+  .main-tab-active { background-color: #0369a1; color: white; }
+  .main-tab-inactive { background-color: white; color: #475569; }
+  .main-tab-inactive:hover { background-color: #f1f5f9; color: #0369a1; }
+</style>
+<meta content="Hongkong市區交通路線與串線地圖攻略，整合捷運、鐵路與轉乘重點，自由行快速掌握路線。" name="description"/><link href="https://kokko-travel.com/global/HONGKONG/map.html" rel="canonical"/><link href="https://kokko-travel.com/global/HONGKONG/map.html" hreflang="zh-TW" rel="alternate"/><link href="https://kokko-travel.com/global/HONGKONG/map_en.html" hreflang="en" rel="alternate"/><link href="https://kokko-travel.com/global/HONGKONG/map.html" hreflang="x-default" rel="alternate"/></head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+<header class="text-white sticky top-0 z-50 shadow-md" style="background-color: #2563eb;">
+<div class="container mx-auto px-4 py-4 flex items-center justify-between">
+<h1 class="text-xl md:text-2xl font-bold flex items-center gap-2"><i class="fa-solid fa-map-location-dot"></i> HONGKONG市區交通智慧導航</h1>
+<a class="text-sm md:text-base font-medium bg-black/20 hover:bg-black/30 px-4 py-2 rounded-lg transition-colors" href="index.html">回到首頁</a>
+</div>
+</header>
+<main class="container mx-auto px-4 py-8 max-w-6xl flex-grow">
+<div class="text-center mb-6 fade-in">
+<h2 class="text-2xl md:text-3xl font-extrabold text-gray-800 mb-2">🗺️ 全能交通串線引擎</h2>
+<p class="text-gray-600 text-sm md:text-base">水陸空大融合！捷運、渡輪、公車、電車與纜車皆可計算搭乘時間與轉乘。</p>
+</div>
+<!-- 模式切換 -->
+<div class="flex bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden mb-6 max-w-4xl mx-auto">
+<button class="flex-1 py-3.5 tab-active flex justify-center items-center gap-2 text-sm md:text-base font-bold" id="tab-point" onclick="switchMode('point')">
+<i class="fa-solid fa-route"></i> A ➔ B 點對點導航
+    </button>
+<button class="flex-1 py-3.5 tab-inactive flex justify-center items-center gap-2 text-sm md:text-base font-bold border-l border-slate-100" id="tab-multi" onclick="switchMode('multi')">
+<i class="fa-solid fa-wand-magic-sparkles"></i> 勾選多景點自動串線
+    </button>
+</div>
+<!-- A -> B 點對點導航 -->
+<div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 mb-8 max-w-4xl mx-auto" id="section-point">
+<h3 class="text-lg font-bold text-sky-800 mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+<i class="fa-solid fa-route text-sky-500"></i> 單程路線規劃 (支援跨交通工具)
+    </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+<div>
+<label class="block text-sm font-bold text-gray-600 mb-2">起點站/碼頭</label>
+<div class="flex gap-2">
+<select class="w-2/5 border border-slate-200 rounded-xl px-2.5 py-3 bg-slate-50 text-gray-700 text-sm font-bold" id="start-line" onchange="updateStations('start')"></select>
+<select class="w-3/5 border border-slate-200 rounded-xl px-2.5 py-3 bg-white text-gray-700 text-sm" id="start-station"><option value="">請先選擇路線...</option></select>
+</div>
+</div>
+<div>
+<label class="block text-sm font-bold text-gray-600 mb-2">終點站/碼頭</label>
+<div class="flex gap-2">
+<select class="w-2/5 border border-slate-200 rounded-xl px-2.5 py-3 bg-slate-50 text-gray-700 text-sm font-bold" id="end-line" onchange="updateStations('end')"></select>
+<select class="w-3/5 border border-slate-200 rounded-xl px-2.5 py-3 bg-white text-gray-700 text-sm" id="end-station"><option value="">請先選擇路線...</option></select>
+</div>
+</div>
+</div>
+<button class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3.5 rounded-xl transition-colors text-base" onclick="calculateRoute()">
+<i class="fa-solid fa-magnifying-glass mr-2"></i> 開始計算路線
+    </button>
+</div>
+<!-- 多景點自動串線 -->
+<div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 mb-8 hidden max-w-5xl mx-auto" id="section-multi">
+<h3 class="text-lg font-bold text-sky-800 mb-2 flex items-center gap-2 border-b border-slate-100 pb-3">
+<i class="fa-solid fa-list-check text-indigo-500"></i> 勾選想去的景點
+    </h3>
+<p class="text-sm text-slate-500 mb-4">勾選下方景點，系統會自動對應至最近的站點並串出順路行程！</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-80 overflow-y-auto p-4 bg-slate-50 rounded-xl border border-slate-200 mb-5" id="attractions-checkbox-list"></div>
+<button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition-colors text-base" onclick="calculateMultiRoute()">
+<i class="fa-solid fa-wand-magic-sparkles mr-2"></i> 自動生成最佳順路行程
+    </button>
+</div>
+<!-- 路線結果 -->
+<div class="hidden max-w-5xl mx-auto mb-8" id="route-result">
+<div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6">
+<h3 class="text-xl font-bold text-gray-800 mb-3" id="result-title">路線摘要</h3>
+<div class="flex flex-wrap items-center gap-4 mb-4">
+<div class="bg-sky-50 text-sky-800 px-4 py-2.5 rounded-xl border border-sky-100 font-bold">
+          總估計： <span class="text-xl font-black" id="total-time">0</span> 分鐘
+        </div>
+<div class="bg-indigo-50 text-indigo-800 px-4 py-2.5 rounded-xl border border-indigo-100 font-bold">
+          途經： <span class="text-xl font-black" id="total-stops">0</span>
+</div>
+</div>
+<p class="text-xs text-rose-500 font-bold mb-3 hidden" id="transfer-note">包含轉乘/換線時間估算</p>
+<div class="border-l-4 border-sky-200 ml-2 pl-5 space-y-3" id="path-details"></div>
+</div>
+</div>
+<!-- 分類頁籤與搜尋 -->
+<div class="flex flex-wrap bg-white rounded-t-xl shadow-sm border-b-2 border-sky-600 overflow-hidden mb-5" id="tabs-bar"></div>
+<div class="flex flex-col sm:flex-row justify-between sm:items-center mb-5 gap-3">
+<h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-rose-500"></i> 站點與景點對照表</h2>
+<input class="w-full sm:w-72 px-4 py-2.5 border border-slate-200 rounded-xl text-sm bg-white shadow-sm" id="attraction-search" onkeyup="filterAttractions()" placeholder="輸入站點或景點名稱..." type="text"/>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="all-lines"></div>
+</main>
+<script>
+const subwayRaw = [{"avg_time_between_stations": 2, "line_name": "港鐵 荃灣線 (Tsuen Wan Line)", "stations": [{"name": "中環", "transfers": ["港島線", "機場快線香港站", "天星小輪"]}, {"name": "金鐘", "transfers": ["港島線", "南港島線", "東鐵線"]}, {"name": "尖沙咀", "transfers": ["屯馬線", "天星小輪"]}, {"name": "油麻地", "transfers": ["觀塘線"]}, {"name": "旺角", "transfers": ["觀塘線"]}, {"name": "荃灣", "transfers": []}]}, {"avg_time_between_stations": 2, "line_name": "港鐵 港島線 (Island Line)", "stations": [{"name": "堅尼地城", "transfers": ["香港電車"]}, {"name": "上環", "transfers": ["港澳碼頭"]}, {"name": "中環", "transfers": ["荃灣線"]}, {"name": "金鐘", "transfers": ["荃灣線", "南港島線", "東鐵線"]}, {"name": "灣仔", "transfers": ["會展", "電車"]}, {"name": "銅鑼灣", "transfers": ["時代廣場/SOGO"]}, {"name": "柴灣", "transfers": []}]}, {"avg_time_between_stations": 2, "line_name": "港鐵 觀塘線 (Kwun Tong Line)", "stations": [{"name": "黃埔", "transfers": []}, {"name": "油麻地", "transfers": ["荃灣線"]}, {"name": "旺角", "transfers": ["荃灣線"]}, {"name": "九龍塘", "transfers": ["東鐵線"]}, {"name": "調景嶺", "transfers": ["將軍澳線"]}]}, {"avg_time_between_stations": 3, "line_name": "港鐵 東鐵線 (East Rail Line)", "stations": [{"name": "金鐘", "transfers": ["荃灣線", "港島線", "南港島線"]}, {"name": "會展", "transfers": []}, {"name": "紅磡", "transfers": ["屯馬線"]}, {"name": "九龍塘", "transfers": ["觀塘線"]}, {"name": "沙田", "transfers": []}, {"name": "羅湖 / 落馬洲", "transfers": []}]}, {"avg_time_between_stations": 3, "line_name": "港鐵 屯馬線 (Tuen Ma Line)", "stations": [{"name": "屯門", "transfers": ["輕鐵"]}, {"name": "尖東 / 尖沙咀", "transfers": ["荃灣線"]}, {"name": "紅磡", "transfers": ["東鐵線"]}, {"name": "鑽石山", "transfers": ["觀塘線"]}, {"name": "烏溪沙", "transfers": []}]}, {"avg_time_between_stations": 8, "line_name": "港鐵 機場快線 (Airport Express)", "stations": [{"name": "香港站", "transfers": ["中環/港島線"]}, {"name": "九龍站", "transfers": ["西九龍高鐵站"]}, {"name": "青衣站", "transfers": ["東涌線"]}, {"name": "機場站 / 博覽館站", "transfers": ["香港國際機場"]}]}];
+const boatRaw = [{"avg_time_between_stations": 8, "line_name": "天星小輪 (Star Ferry - 尖沙咀/中環/灣仔)", "stations": [{"name": "尖沙咀天星碼頭", "transfers": ["港鐵尖沙咀站"]}, {"name": "中環 7 號碼頭", "transfers": ["港鐵中環/香港站", "叮叮車"]}, {"name": "灣仔碼頭", "transfers": ["會展/灣仔"]}]}];
+const busRaw = [{"avg_time_between_stations": 6, "line_name": "香港雙層觀光巴士 (Big Bus Tours)", "stations": [{"name": "中環/港島線", "transfers": []}, {"name": "尖沙咀/九龍線", "transfers": []}]}, {"avg_time_between_stations": 5, "line_name": "城巴 / 九巴市區幹線與機場快巴 A11 / A21 (機場－旺角/尖沙咀/中環/銅鑼灣)", "stations": [{"name": "香港國際機場", "transfers": ["機場快線"]}, {"name": "旺角", "transfers": ["港鐵荃灣線/觀塘線"]}, {"name": "尖沙咀", "transfers": ["港鐵荃灣線/天星小輪"]}, {"name": "中環 / 銅鑼灣", "transfers": ["港鐵港島線/香港電車"]}]}, {"avg_time_between_stations": 8, "line_name": "香港島南區觀光巴士 6 / 6X / 260 (中環－淺水灣－赤柱)", "stations": [{"name": "中環交易廣場", "transfers": ["港鐵中環/香港站"]}, {"name": "海洋公園", "transfers": ["港鐵南港島線"]}, {"name": "淺水灣", "transfers": []}, {"name": "赤柱市集 / 美利樓", "transfers": []}]}];
+const tramRaw = [{"avg_time_between_stations": 2, "line_name": "香港電車 叮叮車 (Hong Kong Tramways)", "stations": [{"name": "堅尼地城", "transfers": ["港鐵堅尼地城站"]}, {"name": "上環/西港城", "transfers": ["港鐵上環站"]}, {"name": "中環/花園道", "transfers": ["山頂纜車花園道站", "天星小輪"]}, {"name": "灣仔", "transfers": ["港鐵灣仔站"]}, {"name": "銅鑼灣", "transfers": ["港鐵銅鑼灣站"]}, {"name": "北角/筲箕灣", "transfers": ["港鐵筲箕灣站"]}]}];
+const cableRaw = [{"avg_time_between_stations": 7, "line_name": "山頂纜車 (The Peak Tram)", "stations": [{"name": "花園道總站", "transfers": ["中環/香港電車"]}, {"name": "凌霄閣山頂總站", "transfers": ["太平山山頂"]}]}, {"avg_time_between_stations": 25, "line_name": "昂坪 360 纜車 (Ngong Ping 360)", "stations": [{"name": "東涌纜車站", "transfers": ["港鐵東涌站"]}, {"name": "昂坪纜車站", "transfers": ["天壇大佛/昂坪市集"]}]}];
+
+if (typeof subwayRaw !== 'undefined') subwayRaw.forEach(l => { l.type = 'subway'; l.icon = 'fa-train-subway'; l.bg = 'bg-sky-500'; l.border = 'border-sky-200'; });
+if (typeof boatRaw !== 'undefined') boatRaw.forEach(l => { l.type = 'boat'; l.icon = 'fa-ferry'; l.bg = 'bg-indigo-500'; l.border = 'border-indigo-200'; });
+if (typeof busRaw !== 'undefined') busRaw.forEach(l => { l.type = 'bus'; l.icon = 'fa-bus'; l.bg = 'bg-emerald-500'; l.border = 'border-emerald-200'; });
+if (typeof tramRaw !== 'undefined') tramRaw.forEach(l => { l.type = 'tram'; l.icon = 'fa-tram'; l.bg = 'bg-amber-500'; l.border = 'border-amber-200'; });
+if (typeof cableRaw !== 'undefined') cableRaw.forEach(l => { l.type = 'cable'; l.icon = 'fa-cable-car'; l.bg = 'bg-rose-500'; l.border = 'border-rose-200'; });
+const allTransitData = [
+  ...(typeof subwayRaw !== 'undefined' ? subwayRaw : []),
+  ...(typeof boatRaw !== 'undefined' ? boatRaw : []),
+  ...(typeof busRaw !== 'undefined' ? busRaw : []),
+  ...(typeof tramRaw !== 'undefined' ? tramRaw : []),
+  ...(typeof cableRaw !== 'undefined' ? cableRaw : [])
+];
+
+const attractionData = {"hk_main": {"name": "香港核心景區", "categories": {"cat_1": {"name": "必訪景點", "items": [{"name": "太平山山頂 & 山頂纜車", "address": "香港島山頂道", "feature": "維多利亞港全景與百年纜車", "transport": "港鐵中環站步行至花園道總站轉乘山頂纜車"}, {"name": "尖沙咀海濱 & 天星小輪", "address": "九龍尖沙咀梳士巴利道", "feature": "星光大道與幻彩詠香江", "transport": "港鐵尖沙咀站 / 天星小輪尖沙咀碼頭"}, {"name": "昂坪 360 & 天壇大佛", "address": "大嶼山昂坪", "feature": "跨海纜車與大嶼山佛像", "transport": "港鐵東涌站轉乘昂坪 360 纜車"}, {"name": "銅鑼灣 & 中環叮叮車體驗", "address": "香港島軒尼詩道/德輔道中", "feature": "百年雙層有軌電車巡禮", "transport": "港鐵港島線中環/灣仔/銅鑼灣站 / 香港電車"}]}}}};
+const GLOBAL_STATION_ALIASES = {"Pražský hrad": ["pražský hrad", "prague castle", "布拉格城堡", "聖維特", "st. vitus", "舊皇宮", "old royal palace", "黃金巷", "golden lane", "聖喬治", "st. george", "羅森堡", "rosenberg", "羅布科維奇", "lobkowicz", "諸聖", "all saints", "城堡廣場", "hradčanské"], "Pohořelec": ["pohořelec", "strahov", "斯特拉霍夫", "loreta", "羅瑞塔", "施瓦岑貝格", "schwarzenberg"], "Malostranská": ["malostranská", "wallenstein", "華倫斯坦", "瓦倫斯坦", "vojano", "沃亞諾", "ledebour", "萊德堡", "fürstenberg", "菲爾斯滕", "皇家花園", "royal garden", "鹿護城河", "deer moat", "霍特克", "chotek", "聖托馬斯", "st. thomas"], "Malostranské náměstí": ["malostranské náměstí", "lesser town square", "小城廣場", "st. nicholas", "聖尼古拉", "nerudova", "涅魯達", "vrtba", "沃爾特巴", "charles bridge", "查理大橋", "lesser town bridge tower", "小城橋塔"], "Hellichova": ["hellichova", "infant jesus", "布拉格聖嬰", "勝利之後", "lady victorious", "kampa", "坎帕", "康帕", "lennon wall", "藍儂牆", "列儂牆"], "Újezd": ["újezd", "petřín", "佩特任", "纜車", "funicular", "nebozízek", "內博齊澤克"], "Staroměstská": ["staroměstská", "old town square", "老城廣場", "舊城廣場", "astronomical clock", "天文鐘", "týn", "提恩", "泰恩", "klementinum", "克萊門特", "jewish", "猶太", "josefov", "rudolfinum", "魯道夫", "pařížská", "巴黎街", "mšnes", "瑪內斯", "kampa", "老城橋塔", "old town bridge tower"], "Náměstí Republiky": ["náměstí republiky", "powder tower", "火藥塔", "municipal house", "市民會館", "dlouhá", "lannova", "蘭諾瓦"], "Můstek": ["můstek", "wenceslas", "瓦茨拉夫", "瓦茲拉夫", "franciscan", "聖方濟", "方濟會", "lucerna", "盧策納", "snows", "雪地聖母", "雪之聖母", "st. martin in the wall", "聖馬丁"], "Muzeum": ["muzeum", "national museum", "國家博物館", "čulakovský", "切拉科夫斯基"], "Hlavní nádraží": ["hlavní nádraží", "jubilee", "耶路撒冷猶太會堂", "jindřišská", "亨利塔", "henry's tower", "st. henry"], "Karlovo náměstí": ["karlovo náměstí", "charles square", "查理廣場", "new town hall", "新市政廳", "ignatius", "聖依納爵", "cyril and methodius", "西里爾", "stephen", "聖史蒂芬", "botanical", "植物園"], "Jiráskovo náměstí": ["jiráskovo", "dancing house", "跳舞的房子", "rašín", "拉辛濱河"], "Národní divadlo": ["národní divadlo", "national theatre", "國家劇院", "slavic island", "斯拉夫島", "žofín", "索菲亞宮", "shooter", "射手島", "zítka", "齊特卡"], "Náměstí Míru": ["náměstí míru", "peace square", "和平廣場", "ludmila", "聖盧德米拉", "vinohrady", "葡萄酒莊", "維諾赫拉迪", "rajská", "天堂花園", "grébovka", "格雷波夫卡", "havlíčkovy"], "Jiřího z Poděbrad": ["jiřího z poděbrad", "sacred heart", "聖心教堂", "žižkov", "齊茲科夫電視塔", "mahler", "馬勒公園", "riegrovy", "里格洛維"], "Lipanská": ["lipanská", "procopius", "聖普羅科皮", "akropolis", "阿克羅波利斯", "vítkov", "維特科夫"], "Olšanské náměstí": ["olšanské", "olšany", "奧爾沙尼", "roch", "聖羅赫"], "Želivského": ["želivského", "new jewish cemetery", "新猶太公墓"], "Vyšehrad": ["vyšehrad", "高堡", "peter and paul", "聖彼得與聖保羅", "slavín", "斯拉夫", "rotunda", "聖馬丁圓廳", "libuše", "莉布絲", "gorlice", "哥利采", "brick gate", "磚門", "leopold", "利奧波德"], "新宿": ["新宿", "shinjuku", "歌舞伎町", "都廳", "新宿御苑"], "澀谷": ["澀谷", "shibuya", "原宿", "harajuku", "明治神宮", "表參道", "omotesando"], "淺草": ["淺草", "asakusa", "雷門", "晴空塔", "skytree", "押上", "oshiage"], "上野": ["上野", "ueno", "阿美橫丁", "秋葉原", "akihabara"], "東京": ["東京車站", "tokyo station", "丸之內", "銀座", "ginza", "築地", "tsukiji", "台場", "odaiba"], "博多": ["博多", "hakata", "運河城", "canal city", "櫛田神社"], "天神": ["天神", "tenjin", "大名", "中洲", "nakasu", "太宰府", "dazaifu", "福岡塔", "fukuoka tower"], "台北車站": ["台北車站", "taipei main station", "北門", "二二八"], "西門": ["西門", "ximen", "紅樓", "剝皮寮", "龍山寺"], "中正紀念堂": ["中正紀念堂", "chiang kai-shek", "cks memorial", "南門市場", "永康街"], "台北101/世貿": ["101", "信義商圈", "四四南村", "象山"], "劍潭": ["劍潭", "士林夜市", "shilin night market", "故宮", "士林官邸"], "淡水": ["淡水", "tamsui", "紅毛城", "漁人碼頭", "老街"], "動物園": ["動物園", "taipei zoo", "貓空", "maokong", "指南宮"], "Siam": ["siam", "暹羅", "四面佛", "erawan", "centralworld", "水門市場", "pratunam"], "Sanam Luang": ["大皇宮", "grand palace", "臥佛寺", "wat pho", "鄭王廟", "wat arun", "考山路", "khao san"], "Saphan Taksin": ["saphan taksin", "iconsiam", "暹羅天地", "asiatique", "河濱夜市"], "Orchard": ["orchard", "烏節路"], "Chinatown": ["chinatown", "牛車水", "佛牙寺"], "Bayfront": ["bayfront", "濱海灣", "gardens by the bay", "魚尾獅", "merlion", "金沙"], "Sentosa": ["sentosa", "聖淘沙", "環球影城", "universal studios", "vivo", "怡豐城"], "峴港": ["峴港", "da nang", "巴拿山", "ba na", "美溪", "my khe", "會安", "hoi an", "龍橋", "dragon bridge", "五行山", "marble mountains"], "河內": ["河內", "hanoi", "還劍湖", "hoan kiem", "三十六古街", "文廟", "temple of literature", "西湖", "west lake"], "胡志明": ["胡志明", "ho chi minh", "范五老", "濱城市場", "ben thanh", "紅教堂", "notre-dame", "中央郵局", "戰爭遺跡", "粉紅教堂"], "雲南": ["昆明", "kunming", "滇池", "翠湖", "大理", "dali", "洱海", "麗江", "lijiang", "玉龍雪山", "束河", "香格里拉"]};
+const TAB_DEFS = [["subway", "軌道交通", "fa-train-subway"], ["boat", "交通船/渡輪", "fa-ferry"], ["bus", "公車/觀光巴士", "fa-bus"], ["tram", "路面電車/輕軌", "fa-tram"], ["cable", "纜車/索道", "fa-cable-car"]];
+
+let currentTab = "subway";
+let stationsList = new Set();
+let graph = {};
+let stationAttractions = {};
+let allAttractionsList = [];
+
+function mapAttractionsToStations() {
+  stationAttractions = {};
+  allAttractionsList = [];
+  allTransitData.forEach(line => {
+    (line.stations || []).forEach(s => {
+      const sName = (typeof s === 'string' ? s : s.name).trim();
+      if (!sName) return;
+      const trs = (typeof s === 'object' && Array.isArray(s.transfers)) ? s.transfers : [];
+      const tokens = new Set([sName.toLowerCase(), ...trs.map(t => t.toLowerCase())]);
+      Object.entries(GLOBAL_STATION_ALIASES).forEach(([k, arr]) => {
+        if (sName.toLowerCase().includes(k.toLowerCase())) arr.forEach(a => tokens.add(a.toLowerCase()));
+      });
+      Object.values(attractionData || {}).forEach(dist => {
+        Object.values((dist && dist.categories) || {}).forEach(cat => {
+          ((cat && cat.items) || []).forEach(attr => {
+            const hay = `${attr.name || ''} ${attr.transport || ''} ${attr.address || ''} ${attr.feature || ''}`.toLowerCase();
+            if ([...tokens].some(tk => tk.length >= 2 && hay.includes(tk))) {
+              if (!stationAttractions[sName]) stationAttractions[sName] = [];
+              if (!stationAttractions[sName].includes(attr.name)) {
+                stationAttractions[sName].push(attr.name);
+                allAttractionsList.push({ name: attr.name, station: sName });
+              }
+            }
+          });
+        });
+      });
+    });
+  });
+}
+
+function buildGraph() {
+  mapAttractionsToStations();
+  graph = {};
+  stationsList = new Set();
+  allTransitData.forEach(line => {
+    const lineName = line.line_name;
+    const avgTime = line.avg_time_between_stations || 3;
+    const stArr = line.stations || [];
+    for (let i = 0; i < stArr.length; i++) {
+      const cur = (typeof stArr[i] === 'string' ? stArr[i] : stArr[i].name).trim();
+      stationsList.add(cur);
+      if (!graph[cur]) graph[cur] = {};
+      if (i < stArr.length - 1) {
+        const nxt = (typeof stArr[i + 1] === 'string' ? stArr[i + 1] : stArr[i + 1].name).trim();
+        if (!graph[cur][nxt]) graph[cur][nxt] = [];
+        graph[cur][nxt].push({ time: avgTime, line: lineName });
+        if (!graph[nxt]) graph[nxt] = {};
+        if (!graph[nxt][cur]) graph[nxt][cur] = [];
+        graph[nxt][cur].push({ time: avgTime, line: lineName });
+      }
+    }
+  });
+  const nodes = Array.from(stationsList);
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      const ca = a.replace(/\([^)]*\)|（[^）]*）/g, '').trim().toLowerCase();
+      const cb = b.replace(/\([^)]*\)|（[^）]*）/g, '').trim().toLowerCase();
+      if (ca && cb && ca === cb) {
+        graph[a][b] = graph[a][b] || [{ time: 4, line: 'Transfer' }];
+        graph[b][a] = graph[b][a] || [{ time: 4, line: 'Transfer' }];
+      }
+    }
+  }
+}
+
+function populateLineDropdowns() {
+  const sSel = document.getElementById('start-line');
+  const eSel = document.getElementById('end-line');
+  sSel.innerHTML = `<option value="">選擇路線</option>`;
+  eSel.innerHTML = `<option value="">選擇路線</option>`;
+  allTransitData.forEach(l => {
+    sSel.add(new Option(l.line_name, l.line_name));
+    eSel.add(new Option(l.line_name, l.line_name));
+  });
+}
+
+function updateStations(kind) {
+  const lineName = document.getElementById(`${kind}-line`).value;
+  const stSel = document.getElementById(`${kind}-station`);
+  stSel.innerHTML = `<option value="">請先選擇路線...</option>`;
+  const line = allTransitData.find(l => l.line_name === lineName);
+  if (!line) return;
+  (line.stations || []).forEach(s => {
+    const sName = (typeof s === 'string' ? s : s.name).trim();
+    const cnt = (stationAttractions[sName] || []).length;
+    stSel.add(new Option(cnt > 0 ? `${sName} (⭐ ${cnt})` : sName, sName));
+  });
+}
+
+function populateAttractionCheckboxes() {
+  const box = document.getElementById('attractions-checkbox-list');
+  if (!allAttractionsList.length) {
+    box.innerHTML = `<div class="col-span-full text-center text-slate-400 py-4">-</div>`;
+    return;
+  }
+  const unique = [];
+  const seen = new Set();
+  allAttractionsList.forEach(item => {
+    const k = item.name + '||' + item.station;
+    if (!seen.has(k)) { seen.add(k); unique.push(item); }
+  });
+  box.innerHTML = unique.map(item => `
+    <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer text-sm">
+      <input type="checkbox" name="selected-attr" value="${item.station}" data-attr="${item.name}" class="w-4 h-4 text-sky-600 rounded">
+      <span class="truncate font-medium">${item.name} <span class="text-xs text-sky-600">(${item.station})</span></span>
+    </label>
+  `).join('');
+}
+
+function findBfsPath(start, end) {
+  if (start === end) return [start];
+  const q = [[start]], visited = new Set();
+  while (q.length) {
+    const path = q.shift();
+    const cur = path[path.length - 1];
+    if (cur === end) return path;
+    if (!visited.has(cur)) {
+      visited.add(cur);
+      Object.keys(graph[cur] || {}).forEach(nxt => q.push([...path, nxt]));
+    }
+  }
+  return null;
+}
+
+function calculateRoute() {
+  const start = document.getElementById('start-station').value;
+  const end = document.getElementById('end-station').value;
+  if (!start || !end) return;
+  renderResult(findBfsPath(start, end), null);
+}
+
+function calculateMultiRoute() {
+  const checked = [...document.querySelectorAll('input[name="selected-attr"]:checked')];
+  if (checked.length < 2) return;
+  const mapSt = new Map();
+  checked.forEach(cb => {
+    if (!mapSt.has(cb.value)) mapSt.set(cb.value, []);
+    mapSt.get(cb.value).push(cb.getAttribute('data-attr'));
+  });
+  const rem = [...mapSt.keys()];
+  let cur = rem.shift();
+  const order = [cur];
+  while (rem.length) {
+    let bestIdx = 0, bestLen = Infinity;
+    rem.forEach((st, idx) => {
+      const p = findBfsPath(cur, st);
+      if (p && p.length < bestLen) { bestLen = p.length; bestIdx = idx; }
+    });
+    cur = rem.splice(bestIdx, 1)[0];
+    order.push(cur);
+  }
+  let full = [];
+  for (let i = 0; i < order.length - 1; i++) {
+    const seg = findBfsPath(order[i], order[i + 1]);
+    if (seg) full.push(...(i === 0 ? seg : seg.slice(1)));
+  }
+  renderResult(full, mapSt);
+}
+
+function renderResult(path, customNotes) {
+  const resBox = document.getElementById('route-result');
+  const details = document.getElementById('path-details');
+  if (!path) return;
+  resBox.classList.remove('hidden');
+  let totalTime = 0;
+  document.getElementById('total-stops').innerText = Math.max(0, path.length - 1);
+  details.innerHTML = path.map((st, idx) => {
+    if (idx < path.length - 1) {
+      const edge = (graph[st] && graph[st][path[idx + 1]] && graph[st][path[idx + 1]][0]) || { time: 3 };
+      totalTime += edge.time;
+    }
+    const extra = customNotes && customNotes.has(st)
+      ? `<div class="text-xs text-indigo-700 font-bold mt-1">★ ${customNotes.get(st).join(', ')}</div>`
+      : ((stationAttractions[st] || []).length ? `<div class="text-xs text-amber-700 mt-1">⭐ ${(stationAttractions[st] || []).join(', ')}</div>` : '');
+    return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="font-bold">${st}</div>${extra}</div>`;
+  }).join('');
+  document.getElementById('total-time').innerText = totalTime;
+  resBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function switchMode(mode) {
+  document.getElementById('route-result').classList.add('hidden');
+  const isPt = mode === 'point';
+  document.getElementById('tab-point').className = `flex-1 py-3.5 flex justify-center items-center gap-2 text-sm md:text-base font-bold ${isPt ? 'tab-active' : 'tab-inactive'}`;
+  document.getElementById('tab-multi').className = `flex-1 py-3.5 flex justify-center items-center gap-2 text-sm md:text-base font-bold border-l border-slate-100 ${( !isPt ) ? 'tab-active' : 'tab-inactive'}`;
+  document.getElementById('section-point').classList.toggle('hidden', !isPt);
+  document.getElementById('section-multi').classList.toggle('hidden', isPt);
+}
+
+function renderTabs() {
+  const bar = document.getElementById('tabs-bar');
+  const available = TAB_DEFS.filter(([id]) => allTransitData.some(l => l.type === id));
+  if (available.length && !available.some(([id]) => id === currentTab)) currentTab = available[0][0];
+  bar.innerHTML = available.map(([id, lbl, ic]) =>
+    `<button id="tab-btn-${id}" onclick="switchTab('${id}')" class="flex-1 py-3 font-bold text-sm flex justify-center items-center gap-2 border-l border-slate-100 ${id === currentTab ? 'main-tab-active' : 'main-tab-inactive'}"><i class="fa-solid ${ic}"></i> ${lbl}</button>`
+  ).join('');
+}
+
+function switchTab(t) {
+  currentTab = t;
+  renderTabs();
+  filterAttractions();
+}
+
+function filterAttractions() {
+  const q = (document.getElementById('attraction-search').value || '').trim().toLowerCase();
+  const box = document.getElementById('all-lines');
+  const lines = allTransitData.filter(l => l.type === currentTab);
+  box.innerHTML = lines.map(l => {
+    const filteredSt = (l.stations || []).filter(s => {
+      const sName = (typeof s === 'string' ? s : s.name).trim();
+      const spots = stationAttractions[sName] || [];
+      return !q || sName.toLowerCase().includes(q) || spots.some(sp => sp.toLowerCase().includes(q));
+    });
+    if (q && !filteredSt.length) return '';
+    const rows = (q ? filteredSt : (l.stations || [])).map(s => {
+      const sName = (typeof s === 'string' ? s : s.name).trim();
+      const trs = (typeof s === 'object' && Array.isArray(s.transfers)) ? s.transfers : [];
+      const spots = stationAttractions[sName] || [];
+      const spotHtml = spots.map(a => `<span class="ml-1 bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded">⭐ ${a}</span>`).join('');
+      return `<li class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-lg"><span class="font-bold">${sName}${spotHtml}</span><span class="text-xs text-slate-500">${trs.join(' / ')}</span></li>`;
+    }).join('');
+    return `
+      <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
+        <h3 class="font-bold text-lg text-sky-900 mb-3 border-b pb-2">${l.line_name}</h3>
+        <ul class="space-y-2 text-sm">${rows}</ul>
+      </div>`;
+  }).join('');
+}
+
+window.onload = () => {
+  buildGraph();
+  populateLineDropdowns();
+  populateAttractionCheckboxes();
+  renderTabs();
+  filterAttractions();
+};
+</script>
+</body>
+</html>
