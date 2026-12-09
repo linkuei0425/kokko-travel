@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KAOHSIUNG Transit Map &amp; Guide | 2026 Kokko Travel</title>
+<meta name="description" content="2026 KAOHSIUNG Transit Map &amp; Guide: metro, tram, cable car, ferry, and bus routes."/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-W9KZ1CQ9XM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-W9KZ1CQ9XM');
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<style>
+  body { font-family: sans-serif; background-color: #f0f9ff; }
+  .main-tab-active { background-color: #0369a1; color: white; }
+  .main-tab-inactive { background-color: white; color: #475569; }
+</style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+<header class="text-white sticky top-0 z-50 shadow-md" style="background-color: #2563eb;">
+  <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+    <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2"><i class="fa-solid fa-map-location-dot"></i> KAOHSIUNG Transit Guide</h1>
+    <a class="text-sm bg-black/20 hover:bg-black/30 px-4 py-2 rounded-lg" href="index_en.html">Home</a>
+  </div>
+</header>
+<main class="container mx-auto px-4 py-8 max-w-5xl flex-grow">
+  <div id="tabs-bar" class="flex flex-wrap bg-white rounded-t-xl shadow-sm border-b-2 border-sky-600 overflow-hidden mb-6"></div>
+  <div id="all-lines" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+</main>
+<script>
+const subwayRaw = [{"avg_time_between_stations": 2, "line_name": "Kaohsiung MRT Red Line (R)", "stations": [{"name": "Siaogang", "transfers": ["Kaohsiung International Airport"]}, {"name": "Kaisyuan", "transfers": ["LRT Kaisyuan Park"]}, {"name": "Sanduo Shopping District", "transfers": []}, {"name": "Formosa Boulevard", "transfers": ["Orange Line"]}, {"name": "Kaohsiung Main Station", "transfers": ["TRA Kaohsiung"]}, {"name": "Zuoying", "transfers": ["HSR Zuoying", "TRA Xinzuoying"]}]}, {"avg_time_between_stations": 2, "line_name": "Kaohsiung MRT Orange Line (O)", "stations": [{"name": "Siziwan", "transfers": ["Gushan Ferry Pier", "Pier-2"]}, {"name": "Yanchengpu", "transfers": ["Pier-2 Art Center"]}, {"name": "Formosa Boulevard", "transfers": ["Red Line"]}, {"name": "Weiwuying", "transfers": ["National Kaohsiung Center for the Arts"]}, {"name": "Daliao", "transfers": []}]}];
+subwayRaw.forEach(l => { l.type = 'subway'; l.icon = 'fa-train-subway'; l.bg = 'bg-sky-500'; l.border = 'border-sky-200'; });
+const boatRaw = [{"avg_time_between_stations": 10, "line_name": "Kaohsiung Ferry (Gushan - Cijin)", "stations": [{"name": "Gushan Ferry Pier", "transfers": ["LRT Hamasen", "MRT Siziwan"]}, {"name": "Cijin Ferry Pier", "transfers": ["Cijin Old Street"]}]}, {"avg_time_between_stations": 15, "line_name": "Love River Boat & Harbor Cruise", "stations": [{"name": "Love Pier", "transfers": ["LRT Love Pier"]}, {"name": "Love River Stations", "transfers": []}]}];
+boatRaw.forEach(l => { l.type = 'boat'; l.icon = 'fa-ferry'; l.bg = 'bg-indigo-500'; l.border = 'border-indigo-200'; });
+const busRaw = [{"avg_time_between_stations": 8, "line_name": "Kaohsiung Sightseeing & Cultural Shuttle Bus", "stations": [{"name": "MRT Siziwan", "transfers": ["Orange Line", "LRT"]}, {"name": "British Consulate at Takow", "transfers": []}, {"name": "Shoushan Zoo", "transfers": []}]}];
+busRaw.forEach(l => { l.type = 'bus'; l.icon = 'fa-bus'; l.bg = 'bg-emerald-500'; l.border = 'border-emerald-200'; });
+const tramRaw = [{"avg_time_between_stations": 3, "line_name": "Kaohsiung Circular Light Rail (LRT)", "stations": [{"name": "Hamasen", "transfers": ["MRT Siziwan", "Gushan Ferry"]}, {"name": "Dayi Pier-2", "transfers": ["Pier-2 Art Center"]}, {"name": "Glory Pier", "transfers": []}, {"name": "Kaohsiung Exhibition Center", "transfers": []}, {"name": "Kaisyuan Park", "transfers": ["MRT Kaisyuan"]}]}];
+tramRaw.forEach(l => { l.type = 'tram'; l.icon = 'fa-tram'; l.bg = 'bg-amber-500'; l.border = 'border-amber-200'; });
+const allTransitData = [...subwayRaw, ...boatRaw, ...busRaw, ...tramRaw];
+let currentTab = "subway";
+function renderTabs() {
+  const bar = document.getElementById("tabs-bar");
+  const defs = [
+    {id: "subway", label: "Rail & Metro", icon: "fa-train-subway"},
+    {id: "boat", label: "Ferries & Boats", icon: "fa-ferry"},
+    {id: "bus", label: "Buses & Shuttles", icon: "fa-bus"},
+    {id: "tram", label: "Trams & LRT", icon: "fa-tram"},
+    {id: "cable", label: "Cable Cars", icon: "fa-cable-car"}
+  ];
+  bar.innerHTML = defs.filter(d => allTransitData.some(l => l.type === d.id)).map(d =>
+    `<button id="tab-btn-${d.id}" onclick="switchTab('${d.id}')" class="flex-1 py-3 font-bold text-sm flex justify-center items-center gap-2 border-l border-slate-100 ${d.id===currentTab?'main-tab-active':'main-tab-inactive'}"><i class="fa-solid ${d.icon}"></i> ${d.label}</button>`
+  ).join("");
+}
+function switchTab(t) { currentTab = t; renderTabs(); renderLines(); }
+function renderLines() {
+  const box = document.getElementById("all-lines");
+  const lines = allTransitData.filter(l => l.type === currentTab);
+  box.innerHTML = lines.map(l => `
+    <div class="bg-white p-5 rounded-2xl border border-sky-100 shadow-sm">
+      <h3 class="font-bold text-lg text-sky-900 mb-3 border-b pb-2">${l.line_name}</h3>
+      <ul class="space-y-2 text-sm">${l.stations.map(s => `<li class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-lg"><span class="font-bold">${s.name}</span><span class="text-xs text-slate-500">${(s.transfers||[]).join(" / ")}</span></li>`).join("")}</ul>
+    </div>
+  `).join("");
+}
+window.onload = () => { renderTabs(); renderLines(); };
+</script>
+</body>
+</html>

@@ -202,46 +202,109 @@ window.addEventListener('unhandledrejection', function(e) {
         let stationAttractions = {}; 
         let allAttractionsList = [];
 
-        function mapAttractionsToStations() {
-            let validStations = new Set();
-            allTransitData.forEach(line => {
-                line.stations.forEach(s => validStations.add(cleanEnName(typeof s === 'string' ? s : s.name)));
+        const GLOBAL_STATION_ALIASES = {"Pražský hrad": ["pražský hrad", "prague castle", "布拉格城堡", "聖維特", "st. vitus", "舊皇宮", "old royal palace", "黃金巷", "golden lane", "聖喬治", "st. george", "羅森堡", "rosenberg", "羅布科維奇", "lobkowicz", "諸聖", "all saints", "城堡廣場", "hradčanské"], "Pohořelec": ["pohořelec", "strahov", "斯特拉霍夫", "loreta", "羅瑞塔", "施瓦岑貝格", "schwarzenberg"], "Malostranská": ["malostranská", "wallenstein", "華倫斯坦", "瓦倫斯坦", "vojano", "沃亞諾", "ledebour", "萊德堡", "fürstenberg", "菲爾斯滕", "皇家花園", "royal garden", "鹿護城河", "deer moat", "霍特克", "chotek", "聖托馬斯", "st. thomas"], "Malostranské náměstí": ["malostranské náměstí", "lesser town square", "小城廣場", "st. nicholas", "聖尼古拉", "nerudova", "涅魯達", "vrtba", "沃爾特巴", "charles bridge", "查理大橋", "lesser town bridge tower", "小城橋塔"], "Hellichova": ["hellichova", "infant jesus", "布拉格聖嬰", "勝利之後", "lady victorious", "kampa", "坎帕", "康帕", "lennon wall", "藍儂牆", "列儂牆"], "Újezd": ["újezd", "petřín", "佩特任", "纜車", "funicular", "nebozízek", "內博齊澤克"], "Staroměstská": ["staroměstská", "old town square", "老城廣場", "舊城廣場", "astronomical clock", "天文鐘", "týn", "提恩", "泰恩", "klementinum", "克萊門特", "jewish", "猶太", "josefov", "rudolfinum", "魯道夫", "pařížská", "巴黎街", "mšnes", "瑪內斯", "kampa", "老城橋塔", "old town bridge tower"], "Náměstí Republiky": ["náměstí republiky", "powder tower", "火藥塔", "municipal house", "市民會館", "dlouhá", "lannova", "蘭諾瓦"], "Můstek": ["můstek", "wenceslas", "瓦茨拉夫", "瓦茲拉夫", "franciscan", "聖方濟", "方濟會", "lucerna", "盧策納", "snows", "雪地聖母", "雪之聖母", "st. martin in the wall", "聖馬丁"], "Muzeum": ["muzeum", "national museum", "國家博物館", "čulakovský", "切拉科夫斯基"], "Hlavní nádraží": ["hlavní nádraží", "jubilee", "耶路撒冷猶太會堂", "jindřišská", "亨利塔", "henry's tower", "st. henry"], "Karlovo náměstí": ["karlovo náměstí", "charles square", "查理廣場", "new town hall", "新市政廳", "ignatius", "聖依納爵", "cyril and methodius", "西里爾", "stephen", "聖史蒂芬", "botanical", "植物園"], "Jiráskovo náměstí": ["jiráskovo", "dancing house", "跳舞的房子", "rašín", "拉辛濱河"], "Národní divadlo": ["národní divadlo", "national theatre", "國家劇院", "slavic island", "斯拉夫島", "žofín", "索菲亞宮", "shooter", "射手島", "zítka", "齊特卡"], "Náměstí Míru": ["náměstí míru", "peace square", "和平廣場", "ludmila", "聖盧德米拉", "vinohrady", "葡萄酒莊", "維諾赫拉迪", "rajská", "天堂花園", "grébovka", "格雷波夫卡", "havlíčkovy"], "Jiřího z Poděbrad": ["jiřího z poděbrad", "sacred heart", "聖心教堂", "žižkov", "齊茲科夫電視塔", "mahler", "馬勒公園", "riegrovy", "里格洛維"], "Lipanská": ["lipanská", "procopius", "聖普羅科皮", "akropolis", "阿克羅波利斯", "vítkov", "維特科夫"], "Olšanské náměstí": ["olšanské", "olšany", "奧爾沙尼", "roch", "聖羅赫"], "Želivského": ["želivského", "new jewish cemetery", "新猶太公墓"], "Vyšehrad": ["vyšehrad", "高堡", "peter and paul", "聖彼得與聖保羅", "slavín", "斯拉夫", "rotunda", "聖馬丁圓廳", "libuše", "莉布絲", "gorlice", "哥利采", "brick gate", "磚門", "leopold", "利奧波德"], "新宿": ["新宿", "shinjuku", "歌舞伎町", "都廳", "新宿御苑"], "澀谷": ["澀谷", "shibuya", "原宿", "harajuku", "明治神宮", "表參道", "omotesando"], "淺草": ["淺草", "asakusa", "雷門", "晴空塔", "skytree", "押上", "oshiage"], "上野": ["上野", "ueno", "阿美橫丁", "秋葉原", "akihabara"], "東京": ["東京車站", "tokyo station", "丸之內", "銀座", "ginza", "築地", "tsukiji", "台場", "odaiba"], "博多": ["博多", "hakata", "運河城", "canal city", "櫛田神社"], "天神": ["天神", "tenjin", "大名", "中洲", "nakasu", "太宰府", "dazaifu", "福岡塔", "fukuoka tower"], "台北車站": ["台北車站", "taipei main station", "北門", "二二八"], "西門": ["西門", "ximen", "紅樓", "剝皮寮", "龍山寺"], "中正紀念堂": ["中正紀念堂", "chiang kai-shek", "cks memorial", "南門市場", "永康街"], "台北101/世貿": ["101", "信義商圈", "四四南村", "象山"], "劍潭": ["劍潭", "士林夜市", "shilin night market", "故宮", "士林官邸"], "淡水": ["淡水", "tamsui", "紅毛城", "漁人碼頭", "老街"], "動物園": ["動物園", "taipei zoo", "貓空", "maokong", "指南宮"], "Siam": ["siam", "暹羅", "四面佛", "erawan", "centralworld", "水門市場", "pratunam"], "Sanam Luang": ["大皇宮", "grand palace", "臥佛寺", "wat pho", "鄭王廟", "wat arun", "考山路", "khao san"], "Saphan Taksin": ["saphan taksin", "iconsiam", "暹羅天地", "asiatique", "河濱夜市"], "Orchard": ["orchard", "烏節路"], "Chinatown": ["chinatown", "牛車水", "佛牙寺"], "Bayfront": ["bayfront", "濱海灣", "gardens by the bay", "魚尾獅", "merlion", "金沙"], "Sentosa": ["sentosa", "聖淘沙", "環球影城", "universal studios", "vivo", "怡豐城"], "峴港": ["峴港", "da nang", "巴拿山", "ba na", "美溪", "my khe", "會安", "hoi an", "龍橋", "dragon bridge", "五行山", "marble mountains"], "河內": ["河內", "hanoi", "還劍湖", "hoan kiem", "三十六古街", "文廟", "temple of literature", "西湖", "west lake"], "胡志明": ["胡志明", "ho chi minh", "范五老", "濱城市場", "ben thanh", "紅教堂", "notre-dame", "中央郵局", "戰爭遺跡", "粉紅教堂"], "雲南": ["昆明", "kunming", "滇池", "翠湖", "大理", "dali", "洱海", "麗江", "lijiang", "玉龍雪山", "束河", "香格里拉"]};
+
+        function normalizeStationTokens(stationName, transferList = []) {
+            if (!stationName) return [];
+            let tokens = new Set();
+            let raw = stationName.trim();
+            tokens.add(raw.toLowerCase());
+
+            // 拆出括號內外文字，例如 "中環 (Central)" -> ["中環", "central"]
+            let outside = raw.replace(/\([^)]*\)/g, ' ').replace(/（[^）]*）/g, ' ');
+            let insideMatches = [...raw.matchAll(/[\(（]([^\)）]+)[\)）]/g)].map(m => m[1]);
+
+            [outside, ...insideMatches].forEach(part => {
+                part.split(/[\/\-、,，]/).forEach(seg => {
+                    let clean = seg.replace(/^[A-Za-z0-9-]+\s+/, '').replace(/station$/i, '').replace(/站$/, '').trim().toLowerCase();
+                    if (clean.length >= 2) tokens.add(clean);
+                });
             });
 
+            // 保留該站點本身的轉乘路線/地標關鍵字（不更動 transfers 陣列本身）
+            if (Array.isArray(transferList)) {
+                transferList.forEach(tr => {
+                    if (typeof tr === 'string' && tr.trim().length >= 2) {
+                        tokens.add(tr.trim().toLowerCase());
+                    }
+                });
+            }
+
+            // 加入預設別名與周邊地標關鍵字
+            Object.entries(GLOBAL_STATION_ALIASES).forEach(([key, aliases]) => {
+                if (raw.toLowerCase().includes(key.toLowerCase()) || tokens.has(key.toLowerCase())) {
+                    aliases.forEach(a => tokens.add(a.toLowerCase()));
+                }
+            });
+            return Array.from(tokens);
+        }
+
+        function mapAttractionsToStations() {
+            let validStations = new Set();
+            let stationTransfersMap = new Map();
+
+            // 完整保留每個站點的名稱與 transfers 轉乘資訊
+            allTransitData.forEach(line => {
+                line.stations.forEach(s => {
+                    let sName = (typeof s === 'string' ? s : s.name).trim();
+                    if (!sName) return;
+                    validStations.add(sName);
+                    let trs = (typeof s === 'object' && Array.isArray(s.transfers)) ? s.transfers : [];
+                    if (!stationTransfersMap.has(sName)) {
+                        stationTransfersMap.set(sName, [...trs]);
+                    } else {
+                        trs.forEach(t => {
+                            if (!stationTransfersMap.get(sName).includes(t)) {
+                                stationTransfersMap.get(sName).push(t);
+                            }
+                        });
+                    }
+                });
+            });
+
+            let stationTokenMap = new Map();
+            validStations.forEach(st => {
+                stationTokenMap.set(st, normalizeStationTokens(st, stationTransfersMap.get(st) || []));
+            });
+
+            if (typeof attractionData === 'undefined' || !attractionData) return;
+
             Object.values(attractionData).forEach(dist => {
-                if(!dist.categories) return;
+                if (!dist || !dist.categories) return;
                 Object.values(dist.categories).forEach(cat => {
-                    if(!cat.items) return;
+                    if (!cat || !cat.items) return;
                     cat.items.forEach(attr => {
-                        let matchedStation = null;
-                        if(attr.transport) {
-                            for(let station of validStations) {
-                                let parts = station.split(' ');
-                                let shortName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-                                if(shortName && attr.transport.includes(shortName)) { matchedStation = station; break; }
-                            }
+                        let matchedStations = new Set();
+
+                        if (attr.station && validStations.has(attr.station)) {
+                            matchedStations.add(attr.station);
                         }
-                        if(!matchedStation) {
-                            for(let station of validStations) {
-                                let parts = station.split(' ');
-                                let shortName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-                                if(shortName && (attr.name.includes(shortName) || (attr.feature && attr.feature.includes(shortName)))) { matchedStation = station; break; }
-                            }
+
+                        let transportText = (attr.transport || '').toLowerCase();
+                        if (transportText) {
+                            stationTokenMap.forEach((tokens, st) => {
+                                if (tokens.some(tk => tk.length >= 2 && transportText.includes(tk))) {
+                                    matchedStations.add(st);
+                                }
+                            });
                         }
-                        if(!matchedStation) {
-                            for(let station of validStations) {
-                                let parts = station.split(' ');
-                                let shortName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-                                if(shortName && attr.name.includes(shortName)) { matchedStation = station; break; }
-                            }
+
+                        if (matchedStations.size === 0) {
+                            let fallbackText = `${attr.name || ''} ${attr.address || ''} ${attr.feature || ''}`.toLowerCase();
+                            stationTokenMap.forEach((tokens, st) => {
+                                if (tokens.some(tk => tk.length >= 2 && fallbackText.includes(tk))) {
+                                    matchedStations.add(st);
+                                }
+                            });
                         }
-                        if(matchedStation) {
-                            if(!stationAttractions[matchedStation]) stationAttractions[matchedStation] = [];
-                            if(!stationAttractions[matchedStation].includes(attr.name)) {
-                                stationAttractions[matchedStation].push(attr.name);
-                                allAttractionsList.push({ name: attr.name, station: matchedStation });
+
+                        matchedStations.forEach(st => {
+                            if (!stationAttractions[st]) stationAttractions[st] = [];
+                            if (!stationAttractions[st].includes(attr.name)) {
+                                stationAttractions[st].push(attr.name);
+                                allAttractionsList.push({ name: attr.name, station: st });
                             }
-                        }
+                        });
                     });
                 });
             });
