@@ -114,7 +114,7 @@
 </main>
 
 <script>
-const subwayRaw = [{"avg_time_between_stations": 3, "line_name": "沖繩都市單軌電車 Yui Rail", "stations": [{"name": "那霸機場", "transfers": ["那霸機場"]}, {"name": "縣廳前", "transfers": ["國際通"]}, {"name": "牧志", "transfers": ["國際通"]}, {"name": "歌町", "transfers": ["DFS/新都心"]}, {"name": "首里", "transfers": ["首里城"]}]}];
+const subwayRaw = [{"avg_time_between_stations": 3, "line_name": "沖繩都市單軌電車 (Yui Rail)", "stations": [{"name": "那霸機場", "transfers": ["那霸機場國內線/國際線航廈"]}, {"name": "赤嶺", "transfers": []}, {"name": "小祿", "transfers": ["AEON那霸店"]}, {"name": "奧武山公園", "transfers": []}, {"name": "壺川", "transfers": []}, {"name": "旭橋", "transfers": ["那霸巴士總站"]}, {"name": "縣廳前", "transfers": ["國際通入口"]}, {"name": "美榮橋", "transfers": ["泊港碼頭"]}, {"name": "牧志", "transfers": ["國際通"]}, {"name": "安里", "transfers": ["榮町市場"]}, {"name": "Omoromachi", "transfers": ["DFS / Naha Main Place"]}, {"name": "古島", "transfers": []}, {"name": "市立醫院前", "transfers": []}, {"name": "儀保", "transfers": []}, {"name": "首里", "transfers": ["首里城公園"]}, {"name": "石嶺", "transfers": []}, {"name": "經塚", "transfers": []}, {"name": "浦添前田", "transfers": ["浦添城跡"]}, {"name": "てだこ浦西 (Tedako Uranisi)", "transfers": ["浦西巴士總站"]}]}];
 const boatRaw = [{"avg_time_between_stations": 20, "line_name": "泊港離島高速船 / 渡輪（慶良間群島/渡嘉敷/座間味）", "stations": [{"name": "泊港碼頭 (Tomari Port)", "transfers": ["美榮橋站"]}, {"name": "座間味港 / 阿嘉港", "transfers": []}, {"name": "渡嘉敷港", "transfers": []}]}];
 const busRaw = [{"avg_time_between_stations": 12, "line_name": "沖繩觀光巴士 / 機場利木津巴士 / 路線公車", "stations": [{"name": "那霸機場", "transfers": ["Yui Rail"]}, {"name": "國際通/那霸市區", "transfers": []}, {"name": "美國村/北谷", "transfers": []}, {"name": "美麗海水族館/本部町", "transfers": []}]}, {"avg_time_between_stations": 10, "line_name": "沖繩路線公車 20 / 120 號名護西線 & 111 / 117 高速巴士", "stations": [{"name": "那霸機場", "transfers": ["Yui Rail"]}, {"name": "那霸巴士總站 (旭橋站)", "transfers": ["Yui Rail 旭橋"]}, {"name": "美國村 (北谷)", "transfers": []}, {"name": "萬座毛 (恩納村)", "transfers": []}, {"name": "名護巴士總站", "transfers": []}, {"name": "美麗海水族館 (海洋博公園)", "transfers": []}]}];
 
@@ -251,26 +251,139 @@ function populateAttractionCheckboxes() {
   `).join('');
 }
 
-function findBfsPath(start, end) {
-  if (start === end) return [start];
-  const q = [[start]], visited = new Set();
+function findBfsPathWithEdges(start, end) {
+  if (start === end) return { path: [start], edges: [] };
+  const q = [{ node: start, path: [start], edges: [], lastLine: null }];
+  const visited = new Set([start]);
   while (q.length) {
-    const path = q.shift();
-    const cur = path[path.length - 1];
-    if (cur === end) return path;
-    if (!visited.has(cur)) {
-      visited.add(cur);
-      Object.keys(graph[cur] || {}).forEach(nxt => q.push([...path, nxt]));
-    }
+    const cur = q.shift();
+    if (cur.node === end) return { path: cur.path, edges: cur.edges };
+    const neighbors = graph[cur.node] || {};
+    Object.keys(neighbors).forEach(nxt => {
+      if (!visited.has(nxt)) {
+        visited.add(nxt);
+        const options = neighbors[nxt] || [{ time: 3, line: '' }];
+        let chosen = options.find(o => o.line === cur.lastLine) || options[0];
+        q.push({
+          node: nxt,
+          path: [...cur.path, nxt],
+          edges: [...cur.edges, chosen],
+          lastLine: chosen.line
+        });
+      }
+    });
   }
   return null;
+}
+
+function getLineTypeByName(lineName) {
+  if (!lineName) return 'subway';
+  const found = (typeof allTransitData !== 'undefined' ? allTransitData : []).find(l => l.line_name === lineName);
+  return (found && found.type) ? found.type : 'subway';
+}
+
+function findBfsPathWithEdges(start, end) {
+  if (start === end) return { path: [start], edges: [] };
+  const q = [{ node: start, path: [start], edges: [], lastLine: null }];
+  const visited = new Set([start]);
+  while (q.length) {
+    const cur = q.shift();
+    if (cur.node === end) return { path: cur.path, edges: cur.edges };
+    const neighbors = graph[cur.node] || {};
+    Object.keys(neighbors).forEach(nxt => {
+      if (!visited.has(nxt)) {
+        visited.add(nxt);
+        const options = neighbors[nxt] || [{ time: 3, line: '' }];
+        let chosen = options.find(o => o.line === cur.lastLine) || options[0];
+        q.push({
+          node: nxt,
+          path: [...cur.path, nxt],
+          edges: [...cur.edges, chosen],
+          lastLine: chosen.line
+        });
+      }
+    });
+  }
+  return null;
+}
+
+function findBfsPath(start, end) {
+  const res = findBfsPathWithEdges(start, end);
+  return res ? res.path : null;
+}
+
+function renderUnreachableWarning(start, end, isMulti) {
+  const resBox = document.getElementById('route-result');
+  const details = document.getElementById('path-details');
+  const transferNoteEl = document.getElementById('transfer-note');
+  if (!resBox || !details) return;
+
+  const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  resBox.classList.remove('hidden');
+  document.getElementById('total-time').innerText = '--';
+  document.getElementById('total-stops').innerText = '--';
+
+  if (transferNoteEl) {
+    transferNoteEl.classList.remove('hidden');
+    transferNoteEl.innerText = isEn
+      ? 'Warning: No direct connected rail/transit path found in current map data.'
+      : '警示：目前交通路網資料中查無可直接串連的路線。';
+  }
+
+  const startLines = (typeof allTransitData !== 'undefined' ? allTransitData : [])
+    .filter(l => (l.stations || []).some(s => (typeof s === 'string' ? s : s.name).trim() === start))
+    .map(l => l.line_name);
+  const endLines = (typeof allTransitData !== 'undefined' ? allTransitData : [])
+    .filter(l => (l.stations || []).some(s => (typeof s === 'string' ? s : s.name).trim() === end))
+    .map(l => l.line_name);
+
+  details.innerHTML = isEn
+    ? `<div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 text-amber-950 space-y-2">
+        <div class="font-black text-base flex items-center gap-2 text-amber-800">
+          <i class="fa-solid fa-triangle-exclamation"></i> Unable to Connect via Current Transit Graph
+        </div>
+        <p class="text-sm leading-relaxed">
+          Cannot find a continuous connected route between <strong>${start}</strong> and <strong>${end}</strong>${isMulti ? ' during multi-stop optimization' : ''}.
+          They may operate on <strong>different modes of transport</strong> (such as city buses, ferries, cable cars, walking, or local taxis/shuttles) or lack a mapped transfer link here.
+        </p>
+        <div class="text-xs bg-white/80 border border-amber-200 rounded-lg p-2.5 space-y-1">
+          <div><strong>Departure (${start}):</strong> ${startLines.length ? startLines.join(' / ') : 'Unmapped line'}</div>
+          <div><strong>Destination (${end}):</strong> ${endLines.length ? endLines.join(' / ') : 'Unmapped line'}</div>
+        </div>
+        <div class="text-xs font-bold text-rose-700 pt-1">
+          ⚠️ Advisory: Please check local bus routes, ferry/cable-car schedules, or walking/taxi options on site before departing.
+        </div>
+      </div>`
+    : `<div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 text-amber-950 space-y-2">
+        <div class="font-black text-base flex items-center gap-2 text-amber-800">
+          <i class="fa-solid fa-triangle-exclamation"></i> 無法直接串連路線（警示說明）
+        </div>
+        <p class="text-sm leading-relaxed">
+          目前路網資料中找不到從 <strong>${start}</strong> 到 <strong>${end}</strong> 的連續可轉乘路徑${isMulti ? '（多景點串線中斷）' : ''}。
+          兩站之間<strong>可能屬於不同交通工具</strong>（例如需改搭市區公車、渡輪、纜車、步行或當地接駁／計程車），或尚未建立站點轉乘連結。
+        </p>
+        <div class="text-xs bg-white/80 border border-amber-200 rounded-lg p-2.5 space-y-1">
+          <div><strong>起點（${start}）所屬路線：</strong>${startLines.length ? startLines.join(' / ') : '未標示路線'}</div>
+          <div><strong>終點（${end}）所屬路線：</strong>${endLines.length ? endLines.join(' / ') : '未標示路線'}</div>
+        </div>
+        <div class="text-xs font-bold text-rose-700 pt-1">
+          ⚠️ 警示提醒：此段可能需切換不同交通工具或出站另搭車／船／纜車，建議搭配當地公車路線、船班／纜車營業時間或實地導航確認。
+        </div>
+      </div>`;
+
+  resBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function calculateRoute() {
   const start = document.getElementById('start-station').value;
   const end = document.getElementById('end-station').value;
   if (!start || !end) return;
-  renderResult(findBfsPath(start, end), null);
+  const res = findBfsPathWithEdges(start, end);
+  if (!res || !res.path) {
+    renderUnreachableWarning(start, end, false);
+    return;
+  }
+  renderResult(res.path, null, res.edges);
 }
 
 function calculateMultiRoute() {
@@ -285,40 +398,139 @@ function calculateMultiRoute() {
   let cur = rem.shift();
   const order = [cur];
   while (rem.length) {
-    let bestIdx = 0, bestLen = Infinity;
+    let bestIdx = -1, bestLen = Infinity;
     rem.forEach((st, idx) => {
       const p = findBfsPath(cur, st);
       if (p && p.length < bestLen) { bestLen = p.length; bestIdx = idx; }
     });
+    if (bestIdx === -1) {
+      renderUnreachableWarning(cur, rem[0], true);
+      return;
+    }
     cur = rem.splice(bestIdx, 1)[0];
     order.push(cur);
   }
-  let full = [];
+  let fullPath = [];
+  let fullEdges = [];
   for (let i = 0; i < order.length - 1; i++) {
-    const seg = findBfsPath(order[i], order[i + 1]);
-    if (seg) full.push(...(i === 0 ? seg : seg.slice(1)));
+    const seg = findBfsPathWithEdges(order[i], order[i + 1]);
+    if (!seg || !seg.path) {
+      renderUnreachableWarning(order[i], order[i + 1], true);
+      return;
+    }
+    if (i === 0) {
+      fullPath.push(...seg.path);
+      fullEdges.push(...seg.edges);
+    } else {
+      fullPath.push(...seg.path.slice(1));
+      fullEdges.push(...seg.edges);
+    }
   }
-  renderResult(full, mapSt);
+  renderResult(fullPath, mapSt, fullEdges);
 }
 
-function renderResult(path, customNotes) {
+function renderResult(path, customNotes, edges) {
   const resBox = document.getElementById('route-result');
   const details = document.getElementById('path-details');
-  if (!path) return;
+  const transferNoteEl = document.getElementById('transfer-note');
+  if (!path || !path.length) return;
   resBox.classList.remove('hidden');
+
+  const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  const TRANSFER_MINS = 4;
+  const CROSS_MODE_MINS = 8;
   let totalTime = 0;
-  document.getElementById('total-stops').innerText = Math.max(0, path.length - 1);
-  details.innerHTML = path.map((st, idx) => {
-    if (idx < path.length - 1) {
-      const edge = (graph[st] && graph[st][path[idx + 1]] && graph[st][path[idx + 1]][0]) || { time: 3 };
-      totalTime += edge.time;
+  let transferCount = 0;
+  let crossModeCount = 0;
+
+  if (!edges || edges.length !== path.length - 1) {
+    edges = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const opts = (graph[path[i]] && graph[path[i]][path[i + 1]]) || [{ time: 3, line: '' }];
+      edges.push(opts[0]);
     }
+  }
+
+  let html = '';
+  for (let idx = 0; idx < path.length; idx++) {
+    const st = path[idx];
+    const prevEdge = idx > 0 ? edges[idx - 1] : null;
+    const nextEdge = idx < path.length - 1 ? edges[idx] : null;
+    const prevLine = prevEdge ? (prevEdge.line || '') : '';
+    const nextLine = nextEdge ? (nextEdge.line || '') : '';
+
+    const prevType = getLineTypeByName(prevLine);
+    const nextType = getLineTypeByName(nextLine);
+    const isCrossMode = Boolean(prevEdge && nextEdge && (prevLine === 'Transfer' || nextLine === 'Transfer' || prevType !== nextType));
+    const isSameModeTransfer = Boolean(prevEdge && nextEdge && !isCrossMode && prevLine && nextLine && prevLine !== nextLine);
+
+    if (idx < path.length - 1) {
+      totalTime += (edges[idx].time || 3);
+    }
+
+    let transferHtml = '';
+    if (isCrossMode) {
+      crossModeCount++;
+      totalTime += CROSS_MODE_MINS;
+      const fromLabel = prevLine === 'Transfer' ? st : prevLine;
+      const toLabel = nextLine === 'Transfer' ? st : nextLine;
+      transferHtml = isEn
+        ? `<div class="mt-2 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-lg space-y-1">
+            <div class="flex items-center gap-1.5 text-rose-700"><i class="fa-solid fa-triangle-exclamation"></i> Cross-Transit / Mode Change Here: ${fromLabel} ➔ ${toLabel} (+${CROSS_MODE_MINS} mins)</div>
+            <div class="font-normal text-[11px] text-amber-800">⚠️ Warning: May require exiting paid gates, walking between terminals/stops, or checking ferry/bus/cable-car schedules.</div>
+          </div>`
+        : `<div class="mt-2 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-lg space-y-1">
+            <div class="flex items-center gap-1.5 text-rose-700"><i class="fa-solid fa-triangle-exclamation"></i> 跨路線／可能不同交通工具銜接：${fromLabel} ➔ ${toLabel}（預估銜接 +${CROSS_MODE_MINS} 分鐘）</div>
+            <div class="font-normal text-[11px] text-amber-800">⚠️ 警示說明：此處可能涉及不同交通工具、站外步行或重新刷卡進站，且公車／渡輪／纜車受班次與天候影響，請留意營運時間。</div>
+          </div>`;
+    } else if (isSameModeTransfer) {
+      transferCount++;
+      totalTime += TRANSFER_MINS;
+      transferHtml = isEn
+        ? `<div class="mt-2 inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-repeat"></i> Transfer here: ${prevLine} ➔ ${nextLine} (+${TRANSFER_MINS} mins)</div>`
+        : `<div class="mt-2 inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-lg"><i class="fa-solid fa-repeat"></i> 在此轉乘：${prevLine} ➔ ${nextLine}（預估轉乘 +${TRANSFER_MINS} 分鐘）</div>`;
+    } else if (idx === 0 && nextLine && nextLine !== 'Transfer') {
+      transferHtml = isEn
+        ? `<div class="mt-1 text-xs text-sky-700 font-bold"><i class="fa-solid fa-train-subway mr-1"></i>Board: ${nextLine}</div>`
+        : `<div class="mt-1 text-xs text-sky-700 font-bold"><i class="fa-solid fa-train-subway mr-1"></i>搭乘路線：${nextLine}</div>`;
+    } else if (idx < path.length - 1 && nextLine && nextLine !== 'Transfer') {
+      transferHtml = isEn
+        ? `<div class="mt-1 text-xs text-slate-500">Continue on: ${nextLine}</div>`
+        : `<div class="mt-1 text-xs text-slate-500">續乘：${nextLine}</div>`;
+    }
+
     const extra = customNotes && customNotes.has(st)
       ? `<div class="text-xs text-indigo-700 font-bold mt-1">★ ${customNotes.get(st).join(', ')}</div>`
       : ((stationAttractions[st] || []).length ? `<div class="text-xs text-amber-700 mt-1">⭐ ${(stationAttractions[st] || []).join(', ')}</div>` : '');
-    return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="font-bold">${st}</div>${extra}</div>`;
-  }).join('');
+
+    const cardBorder = isCrossMode
+      ? 'border-amber-400 ring-1 ring-amber-200'
+      : (isSameModeTransfer ? 'border-rose-300 ring-1 ring-rose-100' : 'border-slate-200');
+
+    html += `<div class="bg-slate-50 border ${cardBorder} rounded-xl p-3">
+      <div class="font-bold flex items-center justify-between">
+        <span>${st}</span>
+        ${idx < path.length - 1 ? `<span class="text-xs text-slate-400 font-normal">${isEn ? '+' + (edges[idx].time || 3) + 'm to next' : '下站約 ' + (edges[idx].time || 3) + ' 分'}</span>` : `<span class="text-xs text-emerald-600 font-bold">${isEn ? 'Arrive' : '抵達終點'}</span>`}
+      </div>
+      ${transferHtml}
+      ${extra}
+    </div>`;
+  }
+
+  details.innerHTML = html;
+  document.getElementById('total-stops').innerText = Math.max(0, path.length - 1);
   document.getElementById('total-time').innerText = totalTime;
+  if (transferNoteEl) {
+    const totalSwitchBuffer = transferCount * TRANSFER_MINS + crossModeCount * CROSS_MODE_MINS;
+    if (transferCount > 0 || crossModeCount > 0) {
+      transferNoteEl.classList.remove('hidden');
+      transferNoteEl.innerText = isEn
+        ? `Includes ${transferCount} rail transfer(s) and ${crossModeCount} cross-transit/mode change(s) (+${totalSwitchBuffer} mins buffer; check schedules for non-rail modes)`
+        : `包含 ${transferCount} 次同類轉乘與 ${crossModeCount} 次跨路線／不同交通工具銜接（已計入緩衝約 ${totalSwitchBuffer} 分鐘；若涉及公車、渡輪或纜車請留意班次與營運時間）`;
+    } else {
+      transferNoteEl.classList.add('hidden');
+    }
+  }
   resBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
